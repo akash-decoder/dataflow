@@ -1,0 +1,46 @@
+{
+  "generated_utc": "2026-12-16T05:11:05.706885+00:00",
+  "fixture": "synthetic orders CSV",
+  "rows": 80000,
+  "chunk_size": 2000,
+  "python": "3.12.16",
+  "platform": "Linux x86_64",
+  "visible_cores": 9,
+  "fresh_runs": {
+    "1": {
+      "seconds": [
+        0.3279,
+        0.3328,
+        0.332
+      ],
+      "median_seconds": 0.332
+    },
+    "4": {
+      "seconds": [
+        0.1444,
+        0.1557,
+        0.1358
+      ],
+      "median_seconds": 0.1444
+    }
+  },
+  "paused": {
+    "run_id": "602580eae6e91e7ac2e30c1595b45aa1f2b5aa37ae306c7aaee5631f62c9ae82",
+    "status": "paused",
+    "rows": 10000,
+    "chunks": 5,
+    "reused": 0,
+    "computed": 5,
+    "amount_cents": 50490000
+  },
+  "resumed": {
+    "run_id": "602580eae6e91e7ac2e30c1595b45aa1f2b5aa37ae306c7aaee5631f62c9ae82",
+    "status": "complete",
+    "rows": 80000,
+    "chunks": 40,
+    "reused": 5,
+    "computed": 35,
+    "amount_cents": 403922800
+  },
+  "output_sha256": "41df8819f1c60197b79445c894a5643b9b75dfffa1adeae2a7667ce3fe0dda85"
+}

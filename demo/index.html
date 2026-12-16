@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="DataFlow benchmark and checkpoint replay for an open CSV processing portfolio project."><title>DataFlow · Run report</title>
+<style>
+:root{color-scheme:dark;--ink:#edf5f3;--muted:#aec2be;--accent:#97f7c7;--bg:#0c1919;--panel:#132525;--edge:#35524e;font:16px/1.55 system-ui,sans-serif}*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);margin:0}main{max-width:1050px;margin:auto;padding:52px 22px}h1{font-size:clamp(3.2rem,10vw,6.5rem);line-height:1;margin:8px 0 14px;letter-spacing:-.075em}h2{margin-top:0;font-size:1.4rem}p{margin:0 0 16px}small,.muted{color:var(--muted)}.tag{color:var(--accent);font:700 .8rem/1.4 ui-monospace,monospace;letter-spacing:.13em}.intro{max-width:650px;font-size:1.12rem;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}.panel{border:1px solid var(--edge);padding:22px;border-radius:14px;background:var(--panel);min-width:0}.wide{grid-column:1/-1}.metric{color:var(--accent);font-size:2.4rem;line-height:1.3;font-weight:700}table{text-align:left;width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid var(--edge)}caption{text-align:left;color:var(--muted);padding-bottom:8px}button{background:var(--accent);color:#132e26;border:0;border-radius:7px;padding:9px 13px;font:700 .92rem/1.4 system-ui;cursor:pointer;margin:0 5px 7px 0}button[aria-pressed=false]{color:var(--ink);background:#24403e}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.tiles{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin:12px 0}.tiles span{aspect-ratio:1;border:1px solid var(--edge);border-radius:3px}.tiles .saved{background:var(--accent)}.tiles .new{background:#79a8ff}.legend{font-size:.88rem}.hash{overflow-wrap:anywhere;color:var(--accent);font-family:ui-monospace,monospace;font-size:.78rem}a{color:var(--accent)}footer{margin-top:25px;font-size:.86rem}@media(max-width:640px){main{padding-top:32px}.grid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(10,1fr)}}
+</style></head>
+<body><main>
+<p class="tag">PORTFOLIO ENGINE / RECORDED BENCHMARK</p><h1>DataFlow</h1>
+<p class="intro">Process orders in parallel. Pause after a completed chunk. Resume from SQLite without recalculating saved work. This page replays a measured local run; it does not run jobs or accept uploads.</p>
+<div class="grid">
+<section class="panel wide"><h2>Checkpoint replay</h2>
+<button id="pause" type="button" aria-pressed="true">Paused</button><button id="resume" type="button" aria-pressed="false">Resumed</button>
+<p id="state" role="status"></p><div id="tiles" class="tiles" aria-hidden="true"></div>
+<p class="legend muted">Green: already checkpointed. Blue: computed after resume. Outline: not yet processed.</p></section>
+<section class="panel"><h2>Fresh run times</h2><table><caption>Three runs per worker count, end to end</caption><thead><tr><th scope="col">Workers</th><th scope="col">Median</th></tr></thead><tbody id="timings"></tbody></table>
+<p class="muted" style="margin-top:12px">A synthetic run on one environment, not a general scaling guarantee.</p></section>
+<section class="panel"><h2>Identical output</h2><p id="rows" class="metric"></p><p>Every serial, parallel, and resumed run produced the same ordered JSONL bytes.</p><p class="hash" id="hash"></p></section>
+</div><footer class="muted" id="environment"></footer></main>
+<script type="application/json" id="report">{"generated_utc": "2026-12-16T05:11:05.706885+00:00", "fixture": "synthetic orders CSV", "rows": 80000, "chunk_size": 2000, "python": "3.12.16", "platform": "Linux x86_64", "visible_cores": 9, "fresh_runs": {"1": {"seconds": [0.3279, 0.3328, 0.332], "median_seconds": 0.332}, "4": {"seconds": [0.1444, 0.1557, 0.1358], "median_seconds": 0.1444}}, "paused": {"run_id": "602580eae6e91e7ac2e30c1595b45aa1f2b5aa37ae306c7aaee5631f62c9ae82", "status": "paused", "rows": 10000, "chunks": 5, "reused": 0, "computed": 5, "amount_cents": 50490000}, "resumed": {"run_id": "602580eae6e91e7ac2e30c1595b45aa1f2b5aa37ae306c7aaee5631f62c9ae82", "status": "complete", "rows": 80000, "chunks": 40, "reused": 5, "computed": 35, "amount_cents": 403922800}, "output_sha256": "41df8819f1c60197b79445c894a5643b9b75dfffa1adeae2a7667ce3fe0dda85"}</script>
+<script>
+const r=JSON.parse(document.querySelector('#report').textContent);
+const pause=document.querySelector('#pause'), resume=document.querySelector('#resume');
+function show(done){
+  pause.setAttribute('aria-pressed',String(!done));resume.setAttribute('aria-pressed',String(done));
+  const saved=r.resumed.reused,total=r.resumed.chunks;
+  document.querySelector('#state').textContent=done ? 'Complete: reused '+saved+' chunks and processed '+r.resumed.computed+' new chunks.' : 'Paused: '+r.paused.chunks+' of '+total+' chunks saved. No final output published.';
+  const tiles=document.querySelector('#tiles');tiles.replaceChildren();
+  for(let i=0;i<total;i++){const span=document.createElement('span');span.className=i<saved?'saved':done?'new':'';tiles.append(span);}
+}
+for(const [workers,timing] of Object.entries(r.fresh_runs)){
+ const row=document.createElement('tr');
+ for(const value of [workers,timing.median_seconds.toFixed(3)+' s']){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
+ document.querySelector('#timings').append(row);
+}
+document.querySelector('#rows').textContent=r.rows.toLocaleString('en-US')+' rows';
+document.querySelector('#hash').textContent='SHA-256 '+r.output_sha256;
+document.querySelector('#environment').textContent='Synthetic orders · '+r.chunk_size.toLocaleString('en-US')+' rows/chunk · Python '+r.python+' · '+r.platform;
+pause.addEventListener('click',()=>show(false));resume.addEventListener('click',()=>show(true));show(false);
+</script></body></html>
