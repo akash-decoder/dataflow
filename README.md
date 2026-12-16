@@ -4,6 +4,10 @@
 
 A local, checkpointed Python batch engine. It normalizes order CSVs into ordered JSONL using integer cents, with bounded parallel work and restartable SQLite checkpoints.
 
+## What the recorded run proves
+
+The [live replay](https://dataflow-portfolio-mu.vercel.app/) uses 80,000 synthetic rows. A paused run saved five chunks; the resumed run reused those chunks and computed the remaining 35. Fresh serial, parallel and resumed runs produced byte-identical JSONL. The timing comparison is for this fixture and environment only.
+
 ## Run the sample
 
 Requires Python 3.12+ and a filesystem that supports hard links for atomic, no-overwrite output publication.
