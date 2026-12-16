@@ -4,6 +4,13 @@
 
 A local, checkpointed Python batch engine. It normalizes order CSVs into ordered JSONL using integer cents, with bounded parallel work and restartable SQLite checkpoints.
 
+## Engineering case study
+
+- **Problem:** An interrupted batch should not discard progress or publish incomplete files.
+- **Decision:** Save completed chunks in SQLite keyed by the input snapshot, keep their order, and publish the final file only when all chunks exist.
+- **Verification:** The [checkpoint test](tests/test_engine.py) proves completed chunks are reused; the [benchmark script](scripts/benchmark.py) compares the output digest across serial, parallel and resumed runs.
+- **Next:** Measure peak memory on larger fixtures and add checkpoint retention before putting the engine behind a service.
+
 ## What the recorded run proves
 
 The [live replay](https://dataflow-portfolio-mu.vercel.app/) uses 80,000 synthetic rows. A paused run saved five chunks; the resumed run reused those chunks and computed the remaining 35. Fresh serial, parallel and resumed runs produced byte-identical JSONL. The timing comparison is for this fixture and environment only.
